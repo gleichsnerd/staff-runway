@@ -1,0 +1,15 @@
+{
+  "coordinator": "lead",
+  "cli": "/home/example/.local/bin/hermes",
+  "target": 2,
+  "escalate_seconds": 600,
+  "staff": ["designer", "engineer", "reviewer"],
+  "boards": {
+    "example": {
+      "db": "/home/example/.hermes/kanban/boards/example/kanban.db",
+      "workspace": "/home/example/projects/example",
+      "project": "p_example",
+      "release": false
+    }
+  }
+}

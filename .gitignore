@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.env*
+*.zip
+*.db*
+*.sqlite*
+config.json
+reserves.json
+planning.json
+gaps.json
+last.json
+lock
+completion
+dispositions.md

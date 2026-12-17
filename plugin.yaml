@@ -1,0 +1,6 @@
+name: staff-runway
+version: 1.0.0
+kind: standalone
+provides_hooks: [kanban_task_completed, kanban_task_blocked]
+author: gleichsnerd
+description: Profile-local Kanban capacity, staged reserve admission and persistent gap detection.
