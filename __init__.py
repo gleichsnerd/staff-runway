@@ -2,7 +2,7 @@
 
 # ruff: noqa: N999 -- Hermes loads this package by its hyphenated plugin slug.
 
-from . import runway
+from . import advice_cli, runway
 
 
 def completed(board=None, **_):
@@ -12,6 +12,12 @@ def completed(board=None, **_):
 
 
 def register(ctx):
+    ctx.register_cli_command(
+        "runway-advise",
+        "Read one project snapshot from stdin and return advice only",
+        advice_cli.setup,
+        advice_cli.run,
+    )
     ctx.register_cli_command(
         "runway",
         "Check shared staffing or authorize a new reserve",

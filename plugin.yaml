@@ -1,5 +1,5 @@
 name: staff-runway
-version: 1.0.0
+version: 1.1.0-rc.3
 kind: standalone
 provides_hooks: [kanban_task_completed, kanban_task_blocked]
 author: gleichsnerd
