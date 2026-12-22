@@ -1,6 +1,35 @@
 # Operator guide
 
-Use the `PROFILE` and `ROOT` variables from the [installation guide](README.md). Store configuration, scripts and state outside the checkout. Restrict write access to the coordinator. Treat configuration and workspaces as trusted inputs. The example coordinator prompt is advisory, not a permissions sandbox.
+## Install
+
+These instructions cover `main`. Start in the [Runway checkout](README.md#try-it-without-a-live-board) with Hermes Agent, Kanban and plugin CLI support. Choose **one** coordinator. This example uses an existing named profile `lead` and the standard profile layout. Adjust both variables for your machine. Use a fresh plugin directory. Back up existing installations rather than copying over them.
+
+```bash
+PROFILE=lead
+ROOT="$HOME/.hermes/profiles/$PROFILE"
+umask 077
+mkdir -p "$ROOT/plugins/staff-runway" "$ROOT/staff-runway" "$ROOT/scripts"
+cp -n plugin.yaml __init__.py runway.py "$ROOT/plugins/staff-runway/"
+cp -n staff_runway_tick.py staff_runway_brief.py "$ROOT/scripts/"
+cp -n config.example.json "$ROOT/staff-runway/config.json"
+hermes -p "$PROFILE" plugins doctor --ci "$ROOT/plugins/staff-runway"
+hermes -p "$PROFILE" plugins enable staff-runway --no-allow-tool-override
+hermes -p "$PROFILE" kanban boards list
+```
+
+Edit `$ROOT/staff-runway/config.json` before continuing. Replace every example path and identifier. Use absolute paths, not `~`. Keep `release` false while checking your setup.
+
+| Setting | Meaning |
+| --- | --- |
+| `coordinator`, `cli` | Profile slug and absolute path from `command -v hermes` |
+| `staff` | Worker profile slugs shared across the boards |
+| `target` | Successors per worker, excluding the current task (1–10) |
+| `escalate_seconds` | Time in the same uncovered state before the role appears in `overdue` |
+| `boards` | Map board slugs to distinct Kanban database paths, project IDs, exact workspace directories and release permissions |
+
+Run `hermes -p "$PROFILE" runway status` for a read-only check. Look for `unowned` tasks and `invalid` reserves. Under `staff`, `running` means claimed, `ready` means waiting for dispatch, and `next` counts a single unambiguous chain of same-owner successors plus valid reserves. A fork or competing assignments can produce `collision-risk`; concurrent claims produce `conflict`. A gap requests attention via `wakeAgent`; it does not prove an agent ran.
+
+Store configuration, scripts and state outside the checkout. Restrict write access to the coordinator. Treat configuration and workspaces as trusted inputs. The example coordinator prompt is advisory, not a permissions sandbox. Optional agent jobs use your Hermes provider and may send context to it. Skip them for local-only operation.
 
 ## Enroll one task
 
@@ -33,8 +62,8 @@ Only the coordinator may opt an approved board into `release: true`. Use a trust
 For local-only scheduling use just the first command. Check the Python path before scheduling. The second command adds an optional agent job with a **pre-run script**, not a change monitor. A planning run must not monopolize the controller's scheduler claim. Customize `coordinator.txt` with local boundaries. For new jobs only, in Bash:
 
 ```sh
-hermes -p "$PROFILE" cron create 'every 2m' --name 'Staff Runway controller' --script staff_runway_tick.py --no-agent --interpreter /usr/bin/python3 --workdir "$ROOT/staff-runway" --deliver local --catch-up off
-hermes -p "$PROFILE" cron create 'every 5m' "$(<coordinator.txt)" --name 'Staff Runway planning' --script staff_runway_brief.py --interpreter /usr/bin/python3 --workdir "$ROOT" --deliver inbox --no-wrap-response
+hermes -p "$PROFILE" cron create 'every 2m' --name 'Runway controller' --script staff_runway_tick.py --no-agent --interpreter /usr/bin/python3 --workdir "$ROOT/staff-runway" --deliver local --catch-up off
+hermes -p "$PROFILE" cron create 'every 5m' "$(<coordinator.txt)" --name 'Runway planning' --script staff_runway_brief.py --interpreter /usr/bin/python3 --workdir "$ROOT" --deliver inbox --no-wrap-response
 ```
 
 For an existing planning job pause, then edit the same ID using `--monitor-script '' --agent --script staff_runway_brief.py --interpreter /usr/bin/python3 --prompt "$(<coordinator.txt)"`, resume, and verify schedule, destination, runs and board pickup. Use a stable interpreter. Both scripts use their location to resolve the profile. Native completion and block observers mark transitions where Hermes loads those hooks. The next tick reconciles the live graph even without a marker. This is not synchronous dispatch. Only healthy runs emit wakeAgent=false. Gaps persist across restarts in gaps.json; last.json records role-only counts, overdue roles, and the tick. An agent handles judgment, not queue eligibility. A missing or six-minute-old report wakes the coordinator. If the agent cannot plan work, it must record a constraint; it cannot be guaranteed to create meaningful work.
@@ -53,3 +82,7 @@ Set top-level `planner` to a roster slug and add a `planning` scope string on ea
 ## Rollback
 
 Pause both jobs first (disabling native hooks alone will not stop scripts). Restore prior job settings or keep them paused, then disable the plugin. Existing assignments remain intact. No instance data or task contents are shipped in this package.
+
+## Contributing
+
+Run the [test command](README.md#try-it-without-a-live-board) and include a regression case for scheduling changes. Use synthetic board data only. Do not submit real board files, prompts, account details, task IDs or runtime reports. Check Kanban schema compatibility after Hermes upgrades.
