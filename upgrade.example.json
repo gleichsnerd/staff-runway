@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0-rc.4",
+  "contract": 1,
+  "decision": "consider-blocked",
+  "agents": "Keep observe-only enrollment. Require independent review.",
+  "planner": "Use runway-advise.\nRC4: require contract 1 and matching plannerDecision.",
+  "watch": "Check overdue intake each pass.",
+  "settled": []
+}

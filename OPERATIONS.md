@@ -2,14 +2,15 @@
 
 ## Install
 
-These instructions cover `main`. Start in the [Runway checkout](README.md#try-it-without-a-live-board) with Hermes Agent, Kanban and plugin CLI support. Choose **one** coordinator. This example uses an existing named profile `lead` and the standard profile layout. Adjust both variables for your machine. Use a fresh plugin directory. Back up existing installations rather than copying over them.
+These instructions cover `v1.1.0-rc.4`. Start in the [Runway checkout](README.md#try-it-without-a-live-board) with Hermes Agent, Kanban and plugin CLI support. Choose **one** coordinator. This example uses an existing named profile `lead` and the standard profile layout. Adjust both variables for your machine. Use a fresh plugin directory. Back up existing installations rather than copying over them. Run the [upgrade preflight](UPGRADE_DOCTOR.md) before promotion.
 
 ```bash
 PROFILE=lead
 ROOT="$HOME/.hermes/profiles/$PROFILE"
 umask 077
 mkdir -p "$ROOT/plugins/staff-runway" "$ROOT/staff-runway" "$ROOT/scripts"
-cp -n plugin.yaml __init__.py runway.py "$ROOT/plugins/staff-runway/"
+cp -n plugin.yaml __init__.py runway.py adviser.py advice_cli.py upgrade_doctor.py staff_runway_brief.py "$ROOT/plugins/staff-runway/"
+cp -n ADVICE.md UPGRADE_DOCTOR.md advice.example.json upgrade.example.json "$ROOT/plugins/staff-runway/"
 cp -n staff_runway_tick.py staff_runway_brief.py "$ROOT/scripts/"
 cp -n config.example.json "$ROOT/staff-runway/config.json"
 hermes -p "$PROFILE" plugins doctor --ci "$ROOT/plugins/staff-runway"

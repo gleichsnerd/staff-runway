@@ -11,9 +11,10 @@ Say two projects need the same reviewer. Runway keeps the second review on hold 
 The tests run locally with Python 3.10+, SQLite and POSIX file locks. No model or third-party Python packages required.
 
 ```bash
-git clone https://github.com/gleichsnerd/runway.git
+git clone --branch v1.1.0-rc.4 https://github.com/gleichsnerd/runway.git
 cd runway
-python3 -B -m unittest -q test_runway
+python3 -B -m unittest -q
+python3 -B upgrade_doctor.py < upgrade.example.json
 ```
 
 ## Check your team
@@ -28,4 +29,4 @@ Look for workers with competing assignments, tasks without owners and queues abo
 
 **Existing installs:** The repository is now `runway`. The plugin ID and configuration directory remain `staff-runway`.
 
-**Prerelease:** [Try the planning adviser in v1.1.0-rc.3](https://github.com/gleichsnerd/runway/releases/tag/v1.1.0-rc.3). It recommends a next step from a snapshot you supply, without changing your board.
+**v1.1.0-rc.4 prerelease:** [Upgrade Doctor and planner integration](UPGRADE_DOCTOR.md) check selected instructions and provide planning decisions without editing policy or creating tasks. The example checks synthetic input only.
